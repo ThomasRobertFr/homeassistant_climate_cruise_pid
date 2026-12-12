@@ -1,0 +1,436 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Climate Cruise PID",
+        "description": "Regulate an air conditioner on a room sensor. Set it up with a form, or paste a YAML block.",
+        "menu_options": {
+          "form": "Fill in a form",
+          "yaml": "Paste a YAML block"
+        }
+      },
+      "form": {
+        "title": "New regulated room",
+        "description": "Empty fields use their defaults. The [configuration reference]({configuration_url}) explains every option, and the [tuning guide]({tuning_url}) how to choose the gains.",
+        "data": {
+          "name": "Name",
+          "target_entity": "Air conditioner",
+          "room_sensor": "Room temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "command_min": "Lowest setpoint of the unit",
+          "command_max": "Highest setpoint of the unit",
+          "command_step": "Setpoint step of the unit"
+        },
+        "data_description": {
+          "name": "Name of the device and the climate entity (Living Room gives climate.living_room).",
+          "target_entity": "The unit's own climate entity, which receives the computed setpoint.",
+          "room_sensor": "The loop's feedback. The unit's own reading is never used as the room temperature.",
+          "outdoor_sensor": "Optional. Feeds the ke term; without it ke has no effect.",
+          "command_min": "Lowest setpoint the unit accepts. With a low range (\"8 °C mode\"), its bottom, for example 5. Default 17 °C / 63 °F.",
+          "command_max": "Highest setpoint the unit accepts. Default 30 °C / 86 °F.",
+          "command_step": "The unit's setpoint resolution: 1 for whole degrees, 0.5 for halves. Default 1."
+        },
+        "sections": {
+          "heat": {
+            "name": "Heating",
+            "data": {
+              "enabled": "Enable heating",
+              "kp": "kp",
+              "ki": "ki",
+              "offset": "Offset",
+              "ke": "ke",
+              "eco_offset": "Eco offset"
+            },
+            "data_description": {
+              "enabled": "Regulate heating with this room.",
+              "kp": "Degrees of command per degree of error. Empty: 2, a usual starting point.",
+              "ki": "Degrees of command per degree of error per hour. Empty: 2, a usual starting point.",
+              "offset": "Fixed starting bias of the command: roughly the setpoint the unit needs minus the room temperature, at equilibrium. Default 0.",
+              "ke": "Degrees of command per degree of room − outdoor. Needs the outdoor sensor. Default 0.",
+              "eco_offset": "Added to the target while the eco preset is on, for example -1.5 in heat. Non-zero offers the eco preset."
+            }
+          },
+          "heat_advanced": {
+            "name": "Advanced: heating limits and anti-windup (optional)",
+            "data": {
+              "integral_min": "Integral minimum",
+              "integral_max": "Integral maximum",
+              "ac_modulation_lower_margin": "Unit modulation band, lower edge",
+              "ac_modulation_upper_margin": "Unit modulation band, upper edge",
+              "integral_band": "Integral band",
+              "integral_hold_per_degree": "Hold per degree of target change",
+              "integral_hold_base": "Hold, fixed part",
+              "integral_hold_max": "Hold, maximum",
+              "integral_hold_release_band": "Hold release band",
+              "overheat_protection": "Overheat protection",
+              "auto_off": "Auto-off",
+              "auto_off_margin": "Auto-off margin"
+            },
+            "data_description": {
+              "integral_min": "Hard lower bound of the integral. Default −4 °C / −7 °F.",
+              "integral_max": "Hard upper bound of the integral. Default 4 °C / 7 °F.",
+              "ac_modulation_lower_margin": "Below this distance between the unit's setpoint and its own reading, the unit counts as idle. Default −3 °C / −5 °F.",
+              "ac_modulation_upper_margin": "Above this distance, the unit counts as flat out. Default 5 °C / 9 °F.",
+              "integral_band": "If set, the integral only moves while |error| is within this band. Default 0 (off).",
+              "integral_hold_per_degree": "How long the integral is frozen after a target change, per degree. Default 45 min per °C.",
+              "integral_hold_base": "Added to the hold after a target change. Default 0.",
+              "integral_hold_max": "Default 2 h.",
+              "integral_hold_release_band": "The hold ends early once |error| is within this band. Default 0.3 °C / 0.5 °F.",
+              "overheat_protection": "Halve the integral whenever the error changes sign.",
+              "auto_off": "Turn the unit off when even its gentlest setting is too much.",
+              "auto_off_margin": "How far the raw command must climb past the stop point before restarting. Default 0.5 °C / 1 °F."
+            }
+          },
+          "cool": {
+            "name": "Cooling",
+            "data": {
+              "enabled": "Enable cooling",
+              "kp": "kp",
+              "ki": "ki",
+              "offset": "Offset",
+              "ke": "ke",
+              "eco_offset": "Eco offset"
+            },
+            "data_description": {
+              "enabled": "Regulate cooling with this room.",
+              "kp": "Degrees of command per degree of error. Empty: 1.5, a usual starting point.",
+              "ki": "Degrees of command per degree of error per hour. Empty: 0.8, a usual starting point.",
+              "offset": "Fixed starting bias of the command: roughly the setpoint the unit needs minus the room temperature, at equilibrium. Default 0.",
+              "ke": "Degrees of command per degree of room − outdoor. Needs the outdoor sensor. Default 0.",
+              "eco_offset": "Added to the target while the eco preset is on, for example -1.5 in heat. Non-zero offers the eco preset."
+            }
+          },
+          "cool_advanced": {
+            "name": "Advanced: cooling limits and anti-windup (optional)",
+            "data": {
+              "integral_min": "Integral minimum",
+              "integral_max": "Integral maximum",
+              "ac_modulation_lower_margin": "Unit modulation band, lower edge",
+              "ac_modulation_upper_margin": "Unit modulation band, upper edge",
+              "integral_band": "Integral band",
+              "integral_hold_per_degree": "Hold per degree of target change",
+              "integral_hold_base": "Hold, fixed part",
+              "integral_hold_max": "Hold, maximum",
+              "integral_hold_release_band": "Hold release band",
+              "overheat_protection": "Overheat protection",
+              "auto_off": "Auto-off",
+              "auto_off_margin": "Auto-off margin"
+            },
+            "data_description": {
+              "integral_min": "Hard lower bound of the integral. Default −4 °C / −7 °F.",
+              "integral_max": "Hard upper bound of the integral. Default 4 °C / 7 °F.",
+              "ac_modulation_lower_margin": "Below this distance between the unit's setpoint and its own reading, the unit counts as idle. Default −3 °C / −5 °F.",
+              "ac_modulation_upper_margin": "Above this distance, the unit counts as flat out. Default 5 °C / 9 °F.",
+              "integral_band": "If set, the integral only moves while |error| is within this band. Default 0 (off).",
+              "integral_hold_per_degree": "How long the integral is frozen after a target change, per degree. Default 45 min per °C.",
+              "integral_hold_base": "Added to the hold after a target change. Default 0.",
+              "integral_hold_max": "Default 2 h.",
+              "integral_hold_release_band": "The hold ends early once |error| is within this band. Default 0.3 °C / 0.5 °F.",
+              "overheat_protection": "Halve the integral whenever the error changes sign.",
+              "auto_off": "Turn the unit off when even its gentlest setting is too much.",
+              "auto_off_margin": "How far the raw command must climb past the stop point before restarting. Default 0.5 °C / 1 °F."
+            }
+          },
+          "thermostat": {
+            "name": "Advanced: thermostat range (optional)",
+            "data": {
+              "min_temp": "Minimum target",
+              "max_temp": "Maximum target",
+              "target_temp": "Initial target",
+              "target_temp_step": "Target step"
+            },
+            "data_description": {
+              "min_temp": "Default 17 °C / 63 °F.",
+              "max_temp": "Default 30 °C / 86 °F.",
+              "target_temp": "Used only when there is nothing to restore.",
+              "target_temp_step": "Default 0.5 °C / 1 °F."
+            }
+          },
+          "hardware": {
+            "name": "Advanced: hardware features (optional)",
+            "data": {
+              "high_power_switch": "High-power switch",
+              "low_range_switch": "Low-range switch",
+              "low_range_threshold": "Low-range threshold",
+              "low_range_settle": "Low-range settle time",
+              "low_range_excludes_boost": "Low range excludes high power"
+            },
+            "data_description": {
+              "high_power_switch": "An on/off entity for the unit's high-power mode, driven by the boost preset.",
+              "low_range_switch": "An on/off entity for the unit's extended low range (often \"8 °C mode\").",
+              "low_range_threshold": "Lowest setpoint of the normal range. Default 17 °C / 63 °F.",
+              "low_range_settle": "Time given to the switch before the setpoint is written. Default 5 s.",
+              "low_range_excludes_boost": "On if the unit can't have both on together."
+            }
+          },
+          "timing": {
+            "name": "Advanced: timing (optional)",
+            "data": {
+              "sampling_period": "Sampling period",
+              "max_sample_gap": "Maximum sample gap",
+              "min_setpoint_interval": "Minimum time between writes",
+              "resync_interval": "Resync interval"
+            },
+            "data_description": {
+              "sampling_period": "How often a new command is computed. Default 3 min.",
+              "max_sample_gap": "A longer gap skips integration for that cycle. Default 15 min.",
+              "min_setpoint_interval": "Default 10 min. A target change bypasses it.",
+              "resync_interval": "How often the unit's real state is checked and corrected. Default 10 min."
+            }
+          }
+        }
+      },
+      "yaml": {
+        "title": "New regulated room, from YAML",
+        "description": "The same options as a `climate_cruise_pid` block in YAML, without `platform`. A block copied from `climate.yaml` can be pasted whole. Empty or missing options use their defaults.",
+        "data": {
+          "config": "Configuration"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Invalid configuration: {error}",
+      "target_in_use": "This air conditioner is already regulated by {room}."
+    },
+    "abort": {
+      "already_configured": "This room is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit the room",
+        "menu_options": {
+          "form": "Edit with the form",
+          "yaml": "Edit as YAML"
+        }
+      },
+      "form": {
+        "title": "Edit the room",
+        "description": "Empty fields use their defaults. The [configuration reference]({configuration_url}) explains every option, and the [tuning guide]({tuning_url}) how to choose the gains.",
+        "data": {
+          "name": "Name",
+          "target_entity": "Air conditioner",
+          "room_sensor": "Room temperature sensor",
+          "outdoor_sensor": "Outdoor temperature sensor",
+          "command_min": "Lowest setpoint of the unit",
+          "command_max": "Highest setpoint of the unit",
+          "command_step": "Setpoint step of the unit"
+        },
+        "data_description": {
+          "name": "Name of the device and the climate entity (Living Room gives climate.living_room).",
+          "target_entity": "The unit's own climate entity, which receives the computed setpoint.",
+          "room_sensor": "The loop's feedback. The unit's own reading is never used as the room temperature.",
+          "outdoor_sensor": "Optional. Feeds the ke term; without it ke has no effect.",
+          "command_min": "Lowest setpoint the unit accepts. With a low range (\"8 °C mode\"), its bottom, for example 5. Default 17 °C / 63 °F.",
+          "command_max": "Highest setpoint the unit accepts. Default 30 °C / 86 °F.",
+          "command_step": "The unit's setpoint resolution: 1 for whole degrees, 0.5 for halves. Default 1."
+        },
+        "sections": {
+          "heat": {
+            "name": "Heating",
+            "data": {
+              "enabled": "Enable heating",
+              "kp": "kp",
+              "ki": "ki",
+              "offset": "Offset",
+              "ke": "ke",
+              "eco_offset": "Eco offset"
+            },
+            "data_description": {
+              "enabled": "Regulate heating with this room.",
+              "kp": "Degrees of command per degree of error. Empty: 2, a usual starting point.",
+              "ki": "Degrees of command per degree of error per hour. Empty: 2, a usual starting point.",
+              "offset": "Fixed starting bias of the command: roughly the setpoint the unit needs minus the room temperature, at equilibrium. Default 0.",
+              "ke": "Degrees of command per degree of room − outdoor. Needs the outdoor sensor. Default 0.",
+              "eco_offset": "Added to the target while the eco preset is on, for example -1.5 in heat. Non-zero offers the eco preset."
+            }
+          },
+          "heat_advanced": {
+            "name": "Advanced: heating limits and anti-windup (optional)",
+            "data": {
+              "integral_min": "Integral minimum",
+              "integral_max": "Integral maximum",
+              "ac_modulation_lower_margin": "Unit modulation band, lower edge",
+              "ac_modulation_upper_margin": "Unit modulation band, upper edge",
+              "integral_band": "Integral band",
+              "integral_hold_per_degree": "Hold per degree of target change",
+              "integral_hold_base": "Hold, fixed part",
+              "integral_hold_max": "Hold, maximum",
+              "integral_hold_release_band": "Hold release band",
+              "overheat_protection": "Overheat protection",
+              "auto_off": "Auto-off",
+              "auto_off_margin": "Auto-off margin"
+            },
+            "data_description": {
+              "integral_min": "Hard lower bound of the integral. Default −4 °C / −7 °F.",
+              "integral_max": "Hard upper bound of the integral. Default 4 °C / 7 °F.",
+              "ac_modulation_lower_margin": "Below this distance between the unit's setpoint and its own reading, the unit counts as idle. Default −3 °C / −5 °F.",
+              "ac_modulation_upper_margin": "Above this distance, the unit counts as flat out. Default 5 °C / 9 °F.",
+              "integral_band": "If set, the integral only moves while |error| is within this band. Default 0 (off).",
+              "integral_hold_per_degree": "How long the integral is frozen after a target change, per degree. Default 45 min per °C.",
+              "integral_hold_base": "Added to the hold after a target change. Default 0.",
+              "integral_hold_max": "Default 2 h.",
+              "integral_hold_release_band": "The hold ends early once |error| is within this band. Default 0.3 °C / 0.5 °F.",
+              "overheat_protection": "Halve the integral whenever the error changes sign.",
+              "auto_off": "Turn the unit off when even its gentlest setting is too much.",
+              "auto_off_margin": "How far the raw command must climb past the stop point before restarting. Default 0.5 °C / 1 °F."
+            }
+          },
+          "cool": {
+            "name": "Cooling",
+            "data": {
+              "enabled": "Enable cooling",
+              "kp": "kp",
+              "ki": "ki",
+              "offset": "Offset",
+              "ke": "ke",
+              "eco_offset": "Eco offset"
+            },
+            "data_description": {
+              "enabled": "Regulate cooling with this room.",
+              "kp": "Degrees of command per degree of error. Empty: 1.5, a usual starting point.",
+              "ki": "Degrees of command per degree of error per hour. Empty: 0.8, a usual starting point.",
+              "offset": "Fixed starting bias of the command: roughly the setpoint the unit needs minus the room temperature, at equilibrium. Default 0.",
+              "ke": "Degrees of command per degree of room − outdoor. Needs the outdoor sensor. Default 0.",
+              "eco_offset": "Added to the target while the eco preset is on, for example -1.5 in heat. Non-zero offers the eco preset."
+            }
+          },
+          "cool_advanced": {
+            "name": "Advanced: cooling limits and anti-windup (optional)",
+            "data": {
+              "integral_min": "Integral minimum",
+              "integral_max": "Integral maximum",
+              "ac_modulation_lower_margin": "Unit modulation band, lower edge",
+              "ac_modulation_upper_margin": "Unit modulation band, upper edge",
+              "integral_band": "Integral band",
+              "integral_hold_per_degree": "Hold per degree of target change",
+              "integral_hold_base": "Hold, fixed part",
+              "integral_hold_max": "Hold, maximum",
+              "integral_hold_release_band": "Hold release band",
+              "overheat_protection": "Overheat protection",
+              "auto_off": "Auto-off",
+              "auto_off_margin": "Auto-off margin"
+            },
+            "data_description": {
+              "integral_min": "Hard lower bound of the integral. Default −4 °C / −7 °F.",
+              "integral_max": "Hard upper bound of the integral. Default 4 °C / 7 °F.",
+              "ac_modulation_lower_margin": "Below this distance between the unit's setpoint and its own reading, the unit counts as idle. Default −3 °C / −5 °F.",
+              "ac_modulation_upper_margin": "Above this distance, the unit counts as flat out. Default 5 °C / 9 °F.",
+              "integral_band": "If set, the integral only moves while |error| is within this band. Default 0 (off).",
+              "integral_hold_per_degree": "How long the integral is frozen after a target change, per degree. Default 45 min per °C.",
+              "integral_hold_base": "Added to the hold after a target change. Default 0.",
+              "integral_hold_max": "Default 2 h.",
+              "integral_hold_release_band": "The hold ends early once |error| is within this band. Default 0.3 °C / 0.5 °F.",
+              "overheat_protection": "Halve the integral whenever the error changes sign.",
+              "auto_off": "Turn the unit off when even its gentlest setting is too much.",
+              "auto_off_margin": "How far the raw command must climb past the stop point before restarting. Default 0.5 °C / 1 °F."
+            }
+          },
+          "thermostat": {
+            "name": "Advanced: thermostat range (optional)",
+            "data": {
+              "min_temp": "Minimum target",
+              "max_temp": "Maximum target",
+              "target_temp": "Initial target",
+              "target_temp_step": "Target step"
+            },
+            "data_description": {
+              "min_temp": "Default 17 °C / 63 °F.",
+              "max_temp": "Default 30 °C / 86 °F.",
+              "target_temp": "Used only when there is nothing to restore.",
+              "target_temp_step": "Default 0.5 °C / 1 °F."
+            }
+          },
+          "hardware": {
+            "name": "Advanced: hardware features (optional)",
+            "data": {
+              "high_power_switch": "High-power switch",
+              "low_range_switch": "Low-range switch",
+              "low_range_threshold": "Low-range threshold",
+              "low_range_settle": "Low-range settle time",
+              "low_range_excludes_boost": "Low range excludes high power"
+            },
+            "data_description": {
+              "high_power_switch": "An on/off entity for the unit's high-power mode, driven by the boost preset.",
+              "low_range_switch": "An on/off entity for the unit's extended low range (often \"8 °C mode\").",
+              "low_range_threshold": "Lowest setpoint of the normal range. Default 17 °C / 63 °F.",
+              "low_range_settle": "Time given to the switch before the setpoint is written. Default 5 s.",
+              "low_range_excludes_boost": "On if the unit can't have both on together."
+            }
+          },
+          "timing": {
+            "name": "Advanced: timing (optional)",
+            "data": {
+              "sampling_period": "Sampling period",
+              "max_sample_gap": "Maximum sample gap",
+              "min_setpoint_interval": "Minimum time between writes",
+              "resync_interval": "Resync interval"
+            },
+            "data_description": {
+              "sampling_period": "How often a new command is computed. Default 3 min.",
+              "max_sample_gap": "A longer gap skips integration for that cycle. Default 15 min.",
+              "min_setpoint_interval": "Default 10 min. A target change bypasses it.",
+              "resync_interval": "How often the unit's real state is checked and corrected. Default 10 min."
+            }
+          }
+        }
+      },
+      "yaml": {
+        "title": "Edit the room as YAML",
+        "description": "The same options as a `climate_cruise_pid` block in YAML, without `platform`. A block copied from `climate.yaml` can be pasted whole. Empty or missing options use their defaults.",
+        "data": {
+          "config": "Configuration"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Invalid configuration: {error}",
+      "target_in_use": "This air conditioner is already regulated by {room}."
+    },
+    "abort": {
+      "managed_in_yaml": "This room is configured in YAML. Edit its block there, or remove the block to manage the room here: it keeps its settings.",
+      "yaml_unreadable": "Home Assistant's configuration could not be read, so it isn't known whether this room is configured in YAML. Check the logs."
+    }
+  },
+  "services": {
+    "reload": {
+      "name": "Reload",
+      "description": "Re-read the climate_cruise_pid blocks from configuration.yaml and apply any changes, without restarting Home Assistant. Rooms whose config is unchanged are left running; only edited ones reload. A block takes over a room with its unique_id even if that room was edited in the UI."
+    },
+    "set_integral": {
+      "name": "Set integral",
+      "description": "Force the integral term for one mode. A diagnostic escape hatch: if you need it regularly, the mode's offset is wrong.",
+      "fields": {
+        "value": {
+          "name": "Value",
+          "description": "Integral value, in degrees of command."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "Which mode's integral to set. Defaults to the active mode."
+        }
+      }
+    },
+    "reset_integral": {
+      "name": "Reset integral",
+      "description": "Zero the integral for one mode, or for all modes if none is given.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Which mode's integral to reset. Defaults to all modes."
+        }
+      }
+    },
+    "clear_hold": {
+      "name": "Clear hold",
+      "description": "Drop any outstanding target-change hold so integration resumes immediately, instead of waiting out the remaining time.",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Which mode's hold to clear. Defaults to all modes."
+        }
+      }
+    }
+  }
+}
