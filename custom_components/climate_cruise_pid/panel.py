@@ -6,7 +6,8 @@ It draws everything from the recorder: the climate entity's attributes carry
 every control cycle (error, P, I, E, raw and sent setpoints, holds...), so no
 extra storage is kept here. `climate_cruise_pid/rooms` tells the page which entities
 belong to each room. The page is served with `no-store`: editing it only needs
-a page reload.
+a page reload. Plotly ships in www/ (MIT, its licence beside it) and is served
+next to the page, so the panel loads nothing from the internet.
 """
 
 from __future__ import annotations
@@ -28,6 +29,10 @@ PANEL_URL = "climate-cruise-pid"
 PAGE_URL = "/climate_cruise_pid_panel"
 PAGE_FILE = Path(__file__).parent / "www" / "panel.html"
 _DONE = f"{c.DOMAIN}_panel_registered"
+# Versioned name: a new Plotly gets a new URL, so the browser may cache this one for good.
+PLOTLY_VERSION = "2.35.2"
+PLOTLY_URL = f"/climate_cruise_pid_plotly-{PLOTLY_VERSION}.min.js"  # beside PAGE_URL: the page uses a relative src
+PLOTLY_FILE = Path(__file__).parent / "www" / f"plotly-{PLOTLY_VERSION}.min.js"
 
 
 class PanelPage(HomeAssistantView):
@@ -44,6 +49,18 @@ class PanelPage(HomeAssistantView):
                             headers={"Cache-Control": "no-store"})
 
 
+class PlotlyScript(HomeAssistantView):
+    """The charting library the page loads, bundled (no CDN). Public, like the page."""
+
+    url = PLOTLY_URL
+    name = "climate_cruise_pid:plotly"
+    requires_auth = False
+
+    async def get(self, request: web.Request) -> web.FileResponse:
+        # FileResponse streams the file without blocking the event loop.
+        return web.FileResponse(PLOTLY_FILE, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
 @callback
 def async_setup_panel(hass: HomeAssistant) -> None:
     """Register the page, the panel and the command, once."""
@@ -51,6 +68,7 @@ def async_setup_panel(hass: HomeAssistant) -> None:
         return
     hass.data[_DONE] = True
     hass.http.register_view(PanelPage())
+    hass.http.register_view(PlotlyScript())
     frontend.async_register_built_in_panel(
         hass,
         component_name="iframe",

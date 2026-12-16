@@ -14,5 +14,5 @@ uv run tools/pid_ui/serve.py --out site/  # the same as static files
 | `serve.py` | The local server (`--out` writes static files). Reads `www/panel.html` at each load: edit it and reload. |
 | `web/` | The demo page (light / dark switch), the fake Home Assistant (`fake_ha.js`: the rooms command, history, the stream), the demo clock (stopped at the end of the data: 5 December 17:00). |
 
-The panel fetches Plotly from a CDN. The buttons (reset integral, clear hold, force update) only show a toast.
+The panel's Plotly is the copy bundled in `www/`. The buttons (reset integral, clear hold, force update) only show a toast.
 A new websocket command or Home Assistant call in `panel.html` needs its answer in `web/fake_ha.js`.
