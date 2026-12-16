@@ -5,7 +5,9 @@
 [![Validate](https://github.com/ThomasRobertFr/homeassistant_climate_cruise_pid/actions/workflows/validate.yml/badge.svg)](https://github.com/ThomasRobertFr/homeassistant_climate_cruise_pid/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/ThomasRobertFr/homeassistant_climate_cruise_pid)](https://github.com/ThomasRobertFr/homeassistant_climate_cruise_pid/blob/main/LICENSE)
 
-![Three days of a living room held at 19 °C while the command sent to the AC moves between 16 and 22 °C](custom_components/climate_cruise_pid/docs/real-room-19c.svg)
+[![Try the live demo of Climate Cruise PID, in your browser](custom_components/climate_cruise_pid/docs/live-demo.svg)](https://www.thomas-robert.fr/ha/demo/#pid)
+
+[![Three days of a living room held at 19 °C while the command sent to the AC moves between 16 and 22 °C](custom_components/climate_cruise_pid/docs/real-room-19c.svg)](https://www.thomas-robert.fr/ha/demo/#pid)
 
 *Three days of heating a real living room at 19 °C. The room barely moves; the
 command written to the AC does the moving.*
