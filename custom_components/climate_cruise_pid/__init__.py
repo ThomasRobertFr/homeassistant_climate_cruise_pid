@@ -24,6 +24,7 @@ from homeassistant.const import CONF_NAME, CONF_PLATFORM, CONF_UNIQUE_ID, Platfo
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 
 from .const import DOMAIN
 from .units import CELSIUS, CONF_TEMPERATURE_UNIT
@@ -118,14 +119,17 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 
 def _async_register_reload(hass: HomeAssistant) -> None:
-    """Register `climate_cruise_pid.reload`, once, however many rooms there are."""
+    """Register `climate_cruise_pid.reload`, once, however many rooms there are.
+
+    An admin service, like core's reload services: it re-reads configuration.yaml.
+    """
     if hass.services.has_service(DOMAIN, SERVICE_RELOAD):
         return
 
     async def _handle(call: ServiceCall) -> None:
         await _async_reload_yaml(hass)
 
-    hass.services.async_register(DOMAIN, SERVICE_RELOAD, _handle)
+    async_register_admin_service(hass, DOMAIN, SERVICE_RELOAD, _handle)
 
 
 async def async_yaml_blocks(hass: HomeAssistant) -> list[dict]:
